@@ -9,3 +9,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+*.zip
+release_package/
+release-artifacts/
