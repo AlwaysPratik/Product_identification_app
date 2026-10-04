@@ -7,7 +7,6 @@ import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import com.google.firebase.auth.FirebaseAuth
 
 class company_login : AppCompatActivity() {
@@ -60,33 +59,6 @@ class company_login : AppCompatActivity() {
                         Toast.makeText(applicationContext, msg, Toast.LENGTH_LONG).show()
                     }
                 }
-        }
-
-        // ── Forgot Password ─────────────────────────────────────────────────────
-        // FIX: forgot-password was completely missing for company login
-        val btnforgot = try { findViewById<Button>(R.id.btnforgot) } catch (_: Exception) { null }
-        btnforgot?.setOnClickListener {
-            val builder = AlertDialog.Builder(this)
-            builder.setTitle("Forgot Password")
-            val view = layoutInflater.inflate(R.layout.dailog_forgot, null)
-            val emailField = view.findViewById<EditText>(R.id.ed_forgot)
-            builder.setView(view)
-            builder.setPositiveButton("Reset") { _, _ ->
-                val resetEmail = emailField.text.toString().trim()
-                if (resetEmail.isEmpty()) {
-                    emailField.error = "Enter your email"
-                } else {
-                    auth.sendPasswordResetEmail(resetEmail)
-                        .addOnCompleteListener { task ->
-                            if (task.isSuccessful)
-                                Toast.makeText(applicationContext, "Reset email sent", Toast.LENGTH_LONG).show()
-                            else
-                                Toast.makeText(applicationContext, task.exception?.message ?: "Failed", Toast.LENGTH_LONG).show()
-                        }
-                }
-            }
-            builder.setNegativeButton("Cancel") { dialog, _ -> dialog.dismiss() }
-            builder.show()
         }
     }
 }
