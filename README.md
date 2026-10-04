@@ -72,26 +72,26 @@ Counterfeit goods pose severe safety hazards, intellectual property theft, and b
 ## 🏛️ System Architecture
 
 ```mermaid
-graph TD
-    subgraph Client [Android Client (Kotlin + Java)]
-        UI[User / Company Interface]
-        Scan[ZXing QR Scanner]
-        ML[TFLite Inference Engine (product.tflite)]
-        MailService[JavaMail Dispatcher]
+flowchart TD
+    subgraph Client ["Android Client (Kotlin + Java)"]
+        UI["User / Company Interface"]
+        Scan["ZXing QR Scanner"]
+        ML["TFLite Inference Engine (product.tflite)"]
+        MailService["JavaMail Dispatcher"]
     end
 
-    subgraph EdgeML [Edge AI]
-        Cam[Camera / Gallery Image] --> ML
-        ML --> Verdict[Classification & Counterfeit Risk]
+    subgraph EdgeML ["Edge AI"]
+        Cam["Camera / Gallery Image"] --> ML
+        ML --> Verdict["Classification & Counterfeit Risk"]
     end
 
-    subgraph CloudServices [Firebase Cloud Platform]
-        Auth[Firebase Authentication]
-        DB[(Firebase Realtime Database)]
+    subgraph CloudServices ["Firebase Cloud Platform"]
+        Auth["Firebase Authentication"]
+        DB[("Firebase Realtime Database")]
     end
 
-    subgraph SMTP [Mail Server]
-        SMTPGateway[Gmail / SMTP Gateway]
+    subgraph SMTP ["Mail Server"]
+        SMTPGateway["Gmail / SMTP Gateway"]
     end
 
     UI --> Scan
@@ -118,13 +118,13 @@ sequenceDiagram
     Consumer->>App: Choose "Detection" or "Scan QR"
     alt Image Analysis
         Consumer->>App: Take Photo or Select from Gallery
-        App->>TFLite: Normalize & Feed Tensor (32x32x3)
-        TFLite-->>App: Output Class Confidence & Fake %
+        App->>TFLite: Normalize and Feed Tensor (32x32x3)
+        TFLite-->>App: Output Class Confidence and Fake %
         App-->>Consumer: Display Authenticity Report
     else QR Code Scan
         Consumer->>App: Scan Product QR Code
         App->>Firebase: Query Product Details by ID
-        Firebase-->>App: Return Authenticity & Product Specs
+        Firebase-->>App: Return Authenticity and Product Specs
         App-->>Consumer: Display Verified Product Info
         Consumer->>App: Click "Buy Now"
         App->>Firebase: Save Purchase Order
@@ -132,17 +132,17 @@ sequenceDiagram
     end
 ```
 
-### 2. Company Registration & Product Publishing
+### 2. Company Registration and Product Publishing
 ```mermaid
 sequenceDiagram
     autonumber
     actor Company
     participant App as Mobile App
-    participant Firebase as Firebase Auth / DB
+    participant Firebase as Firebase Database
     participant ZXing as ZXing QR Engine
 
-    Company->>App: Register & Submit License Number
-    App->>Firebase: Create Account & Store Verification
+    Company->>App: Register and Submit License Number
+    App->>Firebase: Create Account and Store Verification
     Company->>App: Login to Company Dashboard
     Company->>App: Enter Product Specs (Name, Price, Size)
     App->>Firebase: Store Product in Database
