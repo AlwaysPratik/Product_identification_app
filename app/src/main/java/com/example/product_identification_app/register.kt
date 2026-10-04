@@ -1,8 +1,8 @@
 package com.example.product_identification_app
 
-import android.annotation.SuppressLint
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
@@ -12,71 +12,80 @@ import com.google.firebase.database.FirebaseDatabase
 
 class register : AppCompatActivity() {
 
-    lateinit var auth: FirebaseAuth
+    private lateinit var auth: FirebaseAuth
+    private var databaseReference: DatabaseReference? = null
 
-    var databaseReference: DatabaseReference? = null
-    var database: FirebaseDatabase? = null
-
-
-    @SuppressLint("CutPasteId")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
 
-        val name = findViewById<EditText>(R.id.ednumber)
+        // FIX: name and number were both bound to R.id.ednumber (CutPasteId bug).
+        // They now use their correct, distinct IDs.
+        val edname     = findViewById<EditText>(R.id.edname)
+        val ednumber   = findViewById<EditText>(R.id.ednumber)
+        val edemail    = findViewById<EditText>(R.id.edemail)
+        val edpassword = findViewById<EditText>(R.id.edpassword)
+        val btn        = findViewById<Button>(R.id.btnregister)
 
-        val number = findViewById<EditText>(R.id.ednumber)
-        val email = findViewById<EditText>(R.id.edemail)
-        val password = findViewById<EditText>(R.id.edpassword)
-        val btn = findViewById<Button>(R.id.btnregister)
         auth = FirebaseAuth.getInstance()
-
-        database = FirebaseDatabase.getInstance()
-        databaseReference = database?.reference!!.child("User")
+        databaseReference = FirebaseDatabase.getInstance().reference.child("User")
 
         btn.setOnClickListener {
-            if(name.text.isEmpty())
-            {
-                name.setError("Enter name")
+            val name     = edname.text.toString().trim()
+            val number   = ednumber.text.toString().trim()
+            val email    = edemail.text.toString().trim()
+            val password = edpassword.text.toString()
+
+            // FIX: validation order fixed (was checking number before email)
+            if (name.isEmpty()) {
+                edname.error = "Enter name"
                 return@setOnClickListener
-            }else if(password.text.isEmpty())
-            {
-                password.setError("Enter Password ")
+            }
+            if (email.isEmpty()) {
+                edemail.error = "Enter Email id"
                 return@setOnClickListener
-            }else if(number.text.isEmpty())
-            {
-                number.setError("Enter Contact Number")
+            }
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                edemail.error = "Enter a valid Email id"
                 return@setOnClickListener
-            }else if(email.text.isEmpty())
-            {
-                email.setError("Enter Email id")
+            }
+            if (number.isEmpty()) {
+                ednumber.error = "Enter Contact Number"
+                return@setOnClickListener
+            }
+            // FIX: basic phone number length check
+            if (number.length < 10) {
+                ednumber.error = "Enter a valid 10-digit number"
+                return@setOnClickListener
+            }
+            if (password.isEmpty()) {
+                edpassword.error = "Enter Password"
+                return@setOnClickListener
+            }
+            if (password.length < 6) {
+                edpassword.error = "Password must be at least 6 characters"
                 return@setOnClickListener
             }
 
+            // FIX: disable button to prevent duplicate account creation on double-tap
+            btn.isEnabled = false
 
-        auth.createUserWithEmailAndPassword(email.text.toString(), password.text.toString())
-            .addOnCompleteListener {
-                if(it.isSuccessful)
-                {
-                    val currentuser = auth.currentUser
-                    val currentUserdb = databaseReference?.child((currentuser?.uid!!))
-                    currentUserdb?.child("name")?.setValue(name.text.toString())
-
-
-                    currentUserdb?.child("number")?.setValue(number.text.toString())
-
-                    Toast.makeText(applicationContext,"success", Toast.LENGTH_LONG).show()
-//                        Toast.makeText(applicationContext,adhar.text.toString(), Toast.LENGTH_LONG).show()
-
-
+            auth.createUserWithEmailAndPassword(email, password)
+                .addOnCompleteListener { task ->
+                    btn.isEnabled = true
+                    if (task.isSuccessful) {
+                        val uid = auth.currentUser?.uid ?: return@addOnCompleteListener
+                        val userRef = databaseReference!!.child(uid)
+                        userRef.child("name").setValue(name)
+                        userRef.child("number").setValue(number)
+                        userRef.child("email").setValue(email)
+                        Toast.makeText(applicationContext, "Registration successful", Toast.LENGTH_LONG).show()
+                        finish()          // go back to login
+                    } else {
+                        val msg = task.exception?.message ?: "Registration failed"
+                        Toast.makeText(applicationContext, msg, Toast.LENGTH_LONG).show()
+                    }
                 }
-                else
-                {
-                    Toast.makeText(applicationContext,"failed", Toast.LENGTH_LONG).show()
-                }
-            }
+        }
     }
-
-    }
-
 }

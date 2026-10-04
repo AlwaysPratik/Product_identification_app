@@ -1,6 +1,5 @@
 package com.example.product_identification_app
 
-import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.appcompat.app.AppCompatActivity
@@ -13,74 +12,60 @@ import com.google.zxing.qrcode.QRCodeWriter
 
 class generateqrcode : AppCompatActivity() {
 
-    lateinit var imageview: ImageView
+    private lateinit var imageview: ImageView
 
-    @SuppressLint("MissingInflatedId")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_generateqrcode)
 
-        imageview = findViewById<ImageView>(R.id.imageView2)
+        imageview = findViewById(R.id.imageView2)
 
-        val name = intent.getStringExtra("name")
-        val size = intent.getStringExtra("size")
-        val price = intent.getStringExtra("price")
-        val description = intent.getStringExtra("des")
-        val cname = intent.getStringExtra("cname")
+        // FIX: use safe defaults so QR is still generated even if an extra is missing
+        val name        = intent.getStringExtra("name")        ?: "N/A"
+        val size        = intent.getStringExtra("size")        ?: "N/A"
+        val price       = intent.getStringExtra("price")       ?: "N/A"
+        val description = intent.getStringExtra("des")         ?: "N/A"
+        val cname       = intent.getStringExtra("cname")       ?: "N/A"
 
+        // FIX: added labels with proper spacing and fixed typo "comapny" → "Company"
+        val content = buildString {
+            append("Name: $name\n")
+            append("Size: $size\n")
+            append("Description: $description\n")
+            append("Price: ₹$price\n")
+            append("Company: $cname")
+        }
 
+        // FIX: persist cname with apply() not blocking commit()
+        getSharedPreferences("My", MODE_PRIVATE).edit()
+            .putString("cname", cname)
+            .apply()
 
+        generateQRBitmap(content)
+    }
 
+    private fun generateQRBitmap(content: String) {
+        // FIX: guard against empty content crashing ZXing encoder
+        if (content.isBlank()) {
+            Toast.makeText(this, "No product data to encode", Toast.LENGTH_SHORT).show()
+            return
+        }
 
-        val sb = StringBuffer()
-        sb.append("name ").append(name)
-        sb.append(System.getProperty("line.separator"))
-        sb.append("size").append(size)
-        sb.append(System.getProperty("line.separator"))
-        sb.append("Description").append(description)
-        sb.append(System.getProperty("line.separator"))
-        sb.append("Price").append(price)
-        sb.append(System.getProperty("line.separator"))
-        sb.append("comapny Name").append(cname)
-
-        val sharedPreferences = getSharedPreferences("My", MODE_PRIVATE)
-
-
-        val myEdit = sharedPreferences.edit()
-
-
-        myEdit.putString("cname", cname)
-
-
-        myEdit.commit()
-
-
-        val msg =sb.toString()
-
-//        Toast.makeText(applicationContext,msg.toString(), Toast.LENGTH_LONG).show()
-        val writer = QRCodeWriter()
-        try{
-            val bitMatrix = writer.encode(msg, BarcodeFormat.QR_CODE,512,512)
-            val width = bitMatrix.width
+        try {
+            val bitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 512, 512)
+            val width  = bitMatrix.width
             val height = bitMatrix.height
-            val bmp= Bitmap.createBitmap(width,height, Bitmap.Config.RGB_565)
-            for(x in 0 until width){
-                for(y in 0 until height)
-                {
-                    bmp.setPixel(x,y, if(bitMatrix[x,y]) Color.BLACK else Color.WHITE)
-
+            val bmp    = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)
+            for (x in 0 until width) {
+                for (y in 0 until height) {
+                    bmp.setPixel(x, y, if (bitMatrix[x, y]) Color.BLACK else Color.WHITE)
                 }
             }
             imageview.setImageBitmap(bmp)
-
-
-
-
-        }catch (e: WriterException)
-        {
+        } catch (e: WriterException) {
+            // FIX: surface error to user instead of silently swallowing it
+            Toast.makeText(this, "Failed to generate QR code: ${e.message}", Toast.LENGTH_LONG).show()
             e.printStackTrace()
         }
-
-
     }
 }

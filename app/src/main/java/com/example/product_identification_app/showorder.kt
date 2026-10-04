@@ -1,23 +1,18 @@
 package com.example.product_identification_app
 
-import android.content.Intent
-import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.preference.PreferenceManager
-import android.widget.SearchView
-import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.database.*
 
 class showorder : AppCompatActivity() {
+
     private var database: FirebaseDatabase? = null
-    private var ref: DatabaseReference? = null
-
-    private var adapter:ShowPostAdapter?=null
+    private var adapter: ShowPostAdapter? = null
     private var list: ArrayList<order>? = null
-
+    private var valueEventListener: ValueEventListener? = null
+    private var mDatabaseRef: DatabaseReference? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,45 +20,61 @@ class showorder : AppCompatActivity() {
 
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerview)
         recyclerView.setHasFixedSize(true)
-        recyclerView.setLayoutManager(LinearLayoutManager(this))
+        recyclerView.layoutManager = LinearLayoutManager(this)
 
         list = ArrayList()
 
+        // FIX: read the company name from the correct SharedPreferences file ("MySharedPref")
+        // that company_register writes to — not from deprecated PreferenceManager
+        val companyName = getSharedPreferences("MySharedPref", MODE_PRIVATE)
+            .getString("name", "") ?: ""
 
-        var sharedpreferences: SharedPreferences? = null
-        val mSharedPreference = PreferenceManager.getDefaultSharedPreferences(baseContext)
-        val bname = mSharedPreference.getString("name", "DEFAULT")
+        database    = FirebaseDatabase.getInstance()
+        mDatabaseRef = database!!.getReference("order")
 
+        // FIX: was hardcoded to "source code" — now dynamically queries by the
+        // logged-in company's name so each company only sees their own orders
+        val query: Query = if (companyName.isNotEmpty()) {
+            mDatabaseRef!!.orderByChild("cname").equalTo(companyName)
+        } else {
+            // fallback: show all orders if company name is unavailable
+            mDatabaseRef!!.orderByKey()
+        }
 
-        database = FirebaseDatabase.getInstance()
-
-
-        val mDatabaseRef = FirebaseDatabase.getInstance().getReference("order")
-
-        val query: Query = mDatabaseRef.orderByChild("cname").equalTo("source code")
-
-        query.addValueEventListener(object : ValueEventListener {
+        valueEventListener = object : ValueEventListener {
             override fun onDataChange(dataSnapshot: DataSnapshot) {
+                // FIX: clear list before re-populating to avoid duplicates on data changes
+                list!!.clear()
                 for (data in dataSnapshot.children) {
-                    println(data)
-
-                    val models:order? = data.getValue(order::class.java)
-                    println(models)
-                    if (models != null) {
-                        list!!.add(models)
+                    val model: order? = data.getValue(order::class.java)
+                    if (model != null) {
+                        list!!.add(model)
                     }
                 }
-
-                adapter = ShowPostAdapter(list,applicationContext)
-                recyclerView.adapter = adapter
-
+                if (adapter == null) {
+                    adapter = ShowPostAdapter(list, applicationContext)
+                    recyclerView.adapter = adapter
+                } else {
+                    adapter!!.notifyDataSetChanged()
+                }
             }
 
-            override fun onCancelled(databaseError: DatabaseError) {}
-        })
+            override fun onCancelled(error: DatabaseError) {
+                // FIX: was silently swallowing errors
+                android.widget.Toast.makeText(
+                    applicationContext,
+                    "Failed to load orders: ${error.message}",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
 
+        query.addValueEventListener(valueEventListener!!)
+    }
 
-
-
+    override fun onDestroy() {
+        super.onDestroy()
+        // FIX: listener was never removed — caused memory leak and ghost callbacks
+        valueEventListener?.let { mDatabaseRef?.removeEventListener(it) }
     }
 }

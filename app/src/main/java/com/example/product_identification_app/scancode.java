@@ -5,10 +5,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.annotation.SuppressLint;
-import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -20,8 +17,6 @@ import com.journeyapps.barcodescanner.ScanOptions;
 public class scancode extends AppCompatActivity {
 
     Button btnscan;
-String mail;
-
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -30,56 +25,47 @@ String mail;
         setContentView(R.layout.activity_scancode);
         btnscan = findViewById(R.id.button2);
 
-
-
-
         btnscan.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-            ScanCode();
-
+                ScanCode();
             }
-                });
-
-
-
-
-
-
-
+        });
     }
 
     private void ScanCode() {
-
         ScanOptions options = new ScanOptions();
         options.setPrompt("Volume up to flash on");
         options.setBeepEnabled(true);
         options.setOrientationLocked(true);
         options.setCaptureActivity(CaptureAct.class);
-        barLaucher.launch(options);
+        barLauncher.launch(options);
     }
 
-    ActivityResultLauncher<ScanOptions> barLaucher = registerForActivityResult(new ScanContract(),result -> {
-
-
-        if(result.getContents() !=null)
-        {
+    // FIX: renamed barLaucher → barLauncher (typo fix for clarity)
+    ActivityResultLauncher<ScanOptions> barLauncher = registerForActivityResult(new ScanContract(), result -> {
+        if (result.getContents() != null) {
             AlertDialog.Builder builder = new AlertDialog.Builder(scancode.this);
-            builder.setTitle("result");
+            builder.setTitle("Scanned Product");
             builder.setMessage(result.getContents());
 
-            builder.setPositiveButton("buy", new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialogInterface, int i) {
+            builder.setPositiveButton("Buy", (dialogInterface, i) -> {
+                Intent intent = new Intent(getApplicationContext(), buyproduct.class);
+                intent.putExtra("data", result.getContents());
+                startActivity(intent);
+            });
 
-                    Intent intent = new Intent(getApplicationContext(),buyproduct.class);
+            // FIX: dialog had no way to be dismissed without tapping "Buy"
+            // Added a Cancel/Close button so the user can go back
+            builder.setNegativeButton("Cancel", (dialogInterface, i) -> dialogInterface.dismiss());
 
-                    intent.putExtra("data",result.getContents());
-
-                    startActivity(intent);
-
-                }
-            }).show();
+            // FIX: setCancelable(false) was implied by missing negative button;
+            // now the dialog is properly cancellable
+            builder.setCancelable(true);
+            builder.show();
+        } else {
+            // FIX: no feedback was shown when scan was cancelled or failed
+            Toast.makeText(this, "Scan cancelled", Toast.LENGTH_SHORT).show();
         }
     });
 }
