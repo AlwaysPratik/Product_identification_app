@@ -1,3 +1,7 @@
 <resources>
-    <string name="app_name">Product_Verification_app</string>
+    <string name="app_name">LabelLens</string>
+    <string name="navigate_back">Go back</string>
+    <string name="sign_out">Sign out</string>
+    <string name="photo_predictions">Possible packaged product: %1$s\nGeneral image category: %2$s\nPhoto predictions cannot verify authenticity.</string>
+    <string name="photo_classification_failed">Could not classify the photo. Try another image.</string>
 </resources>

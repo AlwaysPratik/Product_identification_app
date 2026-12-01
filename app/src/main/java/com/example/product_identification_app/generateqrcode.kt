@@ -2,7 +2,6 @@ package com.example.product_identification_app
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.Toast
@@ -11,7 +10,7 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.WriterException
 import com.google.zxing.qrcode.QRCodeWriter
 
-class generateqrcode : AppCompatActivity() {
+class generateqrcode : LabelLensActivity() {
 
     private lateinit var imageview: ImageView
 

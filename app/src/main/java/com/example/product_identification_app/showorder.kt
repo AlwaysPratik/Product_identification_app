@@ -1,12 +1,11 @@
 package com.example.product_identification_app
 
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.database.*
 
-class showorder : AppCompatActivity() {
+class showorder : LabelLensActivity() {
 
     private var database: FirebaseDatabase? = null
     private var adapter: ShowPostAdapter? = null

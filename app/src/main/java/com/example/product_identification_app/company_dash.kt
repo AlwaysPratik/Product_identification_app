@@ -3,9 +3,10 @@ package com.example.product_identification_app
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
-import androidx.appcompat.app.AppCompatActivity
 
-class company_dash : AppCompatActivity() {
+class company_dash : LabelLensActivity() {
+    override val isDashboard = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_company_dash)

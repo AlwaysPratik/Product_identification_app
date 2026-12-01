@@ -2,7 +2,6 @@ package com.example.product_identification_app;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
@@ -14,7 +13,7 @@ import android.widget.Toast;
 import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanOptions;
 
-public class scancode extends AppCompatActivity {
+public class scancode extends LabelLensActivity {
 
     Button btnscan;
 
