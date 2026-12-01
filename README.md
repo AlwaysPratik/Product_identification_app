@@ -295,3 +295,5 @@ This repository includes automated GitHub Actions pipelines:
 ## 📄 License
 
 This project is developed for educational and academic demonstration purposes. All rights reserved by the respective contributors.
+
+The in-app easing curves are from [Android Open Source Project](https://github.com/aosp-mirror/platform_frameworks_base/tree/android-14.0.0_r1/core/res/res/interpolator) and retain their upstream Apache 2.0 notices.

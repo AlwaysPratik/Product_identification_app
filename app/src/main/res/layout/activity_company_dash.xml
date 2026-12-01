@@ -48,6 +48,7 @@
         </com.example.product_identification_app.ScanBackgroundLayout>
 
         <com.google.android.material.button.MaterialButton
+            android:stateListAnimator="@animator/action_press"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:id="@+id/btnadd"
@@ -60,6 +61,7 @@
             android:textColor="#FFFFFF" />
 
         <com.google.android.material.button.MaterialButton
+            android:stateListAnimator="@animator/action_press"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:id="@+id/btnorder"

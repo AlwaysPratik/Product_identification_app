@@ -202,6 +202,7 @@ public class detection extends LabelLensActivity {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;
             result.setText(message);
+            UiMotion.reveal(result, 6f);
             camera.setEnabled(true);
             gallery.setEnabled(true);
         });

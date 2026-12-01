@@ -19,6 +19,12 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        if (savedInstanceState == null) {
+            UiMotion.reveal(findViewById(android.R.id.content), 12f)
+        }
+        findViewById<Button>(R.id.open_help).setOnClickListener {
+            startActivity(Intent(this, HelpActivity::class.java))
+        }
 
         auth = FirebaseAuth.getInstance()
 

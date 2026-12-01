@@ -118,6 +118,10 @@
             android:theme="@style/zxing_CaptureTheme"
             android:exported="false" />
 
+        <activity
+            android:name=".HelpActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
