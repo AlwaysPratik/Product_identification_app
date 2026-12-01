@@ -8,13 +8,12 @@ import android.util.Patterns
 import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
-
-    private val dropDownList = arrayOf("Select User", "User", "Company")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,34 +32,18 @@ class MainActivity : AppCompatActivity() {
         val btnforgot  = findViewById<Button>(R.id.btnforgot)
         val btnlogin   = findViewById<Button>(R.id.btnlogin)
         val btnregister = findViewById<Button>(R.id.btnregister)
-        val statusFilter = findViewById<Spinner>(R.id.spinner)
-
-        // ── Spinner ────────────────────────────────────────────────────────────
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, dropDownList)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        statusFilter.adapter = adapter
-
-        statusFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
-                when (statusFilter.selectedItemPosition) {
-                    1 -> {
-                        // "User" – stay on this screen (login with Firebase)
-                    }
-                    2 -> {
-                        // "Company" – navigate to company login
-                        val intent = Intent(applicationContext, company_login::class.java)
-                        startActivity(intent)
-                        // Reset spinner back to position 0 so re-opening activity works
-                        statusFilter.setSelection(0, false)
-                    }
-                }
+        val accountType = findViewById<MaterialAutoCompleteTextView>(R.id.account_type)
+        val accountOptions = arrayOf(getString(R.string.account_user), getString(R.string.account_company))
+        accountType.setAdapter(ArrayAdapter(this, R.layout.item_account_type, accountOptions))
+        accountType.setDropDownBackgroundResource(R.drawable.product_field)
+        accountType.setText(savedInstanceState?.getString("account_type").orEmpty(), false)
+        accountType.setOnItemClickListener { _, _, position, _ ->
+            if (position == 1) {
+                accountType.setText("", false)
+                startActivity(Intent(this, company_login::class.java))
             }
-
-            // FIX: was throwing NotImplementedError via TODO()
-            override fun onNothingSelected(p0: AdapterView<*>?) { /* no-op */ }
         }
 
-        // ── Register ────────────────────────────────────────────────────────────
         btnregister.setOnClickListener {
             startActivity(Intent(applicationContext, register::class.java))
         }
@@ -120,6 +103,12 @@ class MainActivity : AppCompatActivity() {
             }
             builder.show()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val selection = findViewById<MaterialAutoCompleteTextView>(R.id.account_type)
+        outState.putString("account_type", selection.text.toString())
     }
 
     private fun forgotPassword(emailField: EditText) {

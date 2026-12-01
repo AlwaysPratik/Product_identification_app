@@ -13,4 +13,7 @@
     <string name="sample_qr_title">Sample QR code</string>
     <string name="sample_qr_guide">Scan this sample with LabelLens on another device to practice. It opens a demo result.</string>
     <string name="sample_qr_scanned">Demo scan complete. This is a sample label and cannot place an order.</string>
+    <string name="select_account_type">Select user type</string>
+    <string name="account_user">User</string>
+    <string name="account_company">Company</string>
 </resources>
