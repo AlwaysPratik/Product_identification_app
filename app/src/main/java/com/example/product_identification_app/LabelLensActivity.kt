@@ -22,7 +22,6 @@ abstract class LabelLensActivity : AppCompatActivity() {
         if (!restoredScreen) UiMotion.reveal(content, 12f)
 
         val toolbar = findViewById<Toolbar>(R.id.navigation_toolbar)
-        toolbar.setTitle(R.string.app_name)
         if (isDashboard) {
             toolbar.menu.add(R.string.sign_out).setShowAsAction(
                 android.view.MenuItem.SHOW_AS_ACTION_ALWAYS

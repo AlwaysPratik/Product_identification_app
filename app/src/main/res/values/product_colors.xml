@@ -1,3 +1,4 @@
-﻿<resources>
+<resources>
     <color name="product_ink">#142747</color>
+    <color name="product_canvas">#F0F5FC</color>
 </resources>
