@@ -14,7 +14,7 @@
         android:paddingEnd="24dp"
         android:paddingBottom="24dp">
 
-        <LinearLayout
+        <com.example.product_identification_app.ScanBackgroundLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
@@ -45,7 +45,7 @@
                 android:text="Scan product labels, classify photos, or manage your company."
                 android:textColor="#DBE8FA"
                 android:textSize="16sp" />
-        </LinearLayout>
+        </com.example.product_identification_app.ScanBackgroundLayout>
 
         <Spinner
             android:layout_width="match_parent"

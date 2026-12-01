@@ -14,7 +14,7 @@
         android:paddingEnd="24dp"
         android:paddingBottom="24dp">
 
-        <LinearLayout
+        <com.example.product_identification_app.ScanBackgroundLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
@@ -45,7 +45,7 @@
                 android:text="Scan a QR label for product details, or classify a photo."
                 android:textColor="#DBE8FA"
                 android:textSize="16sp" />
-        </LinearLayout>
+        </com.example.product_identification_app.ScanBackgroundLayout>
 
         <com.google.android.material.button.MaterialButton
             android:layout_width="match_parent"
