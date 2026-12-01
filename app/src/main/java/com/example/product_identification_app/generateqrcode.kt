@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.widget.ImageView
 import android.widget.Toast
 import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
 import com.google.zxing.WriterException
 import com.google.zxing.qrcode.QRCodeWriter
 
@@ -52,7 +53,8 @@ class generateqrcode : AppCompatActivity() {
         }
 
         try {
-            val bitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 512, 512)
+            val bitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 512, 512,
+                mapOf(EncodeHintType.CHARACTER_SET to "UTF-8"))
             val width  = bitMatrix.width
             val height = bitMatrix.height
             val bmp    = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)

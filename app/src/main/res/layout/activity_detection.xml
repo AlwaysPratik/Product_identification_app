@@ -1,65 +1,86 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:background="@drawable/bggg"
     android:layout_height="match_parent"
-    tools:context=".detection">
+    android:background="#F0F5FC"
+    android:fillViewport="true">
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/button2"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_centerVertical="true"
-        android:layout_marginBottom="40dp"
-        android:background="@color/black"
-        android:text="Launch Gallery"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="21sp"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="36dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/button3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_centerVertical="true"
-        android:layout_marginBottom="126dp"
-        android:background="@color/black"
-        android:text="Camera"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="21sp"
-        android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Photo classification"
+            android:textSize="34sp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="#142747"
+            android:layout_marginBottom="10dp" />
 
-    <ImageView
-        android:id="@+id/imageView"
-        android:layout_width="334dp"
-        android:layout_height="208dp"
-        android:layout_marginTop="10sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Take a product photo or choose one from your gallery."
+            android:textSize="16sp"
+            android:fontFamily="sans-serif"
+            android:textColor="#465C79"
+            android:layout_marginBottom="24dp" />
 
-    <TextView
-        android:id="@+id/classified"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/imageView"
-        android:layout_marginTop="74dp"
-        android:text="Classified as:"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:id="@+id/imageView"
+            android:scaleType="fitCenter"
+            android:contentDescription="Selected product photo"
+            android:background="@drawable/product_field"
+            android:layout_marginBottom="16dp" />
 
-    <TextView
-        android:id="@+id/result"
-        android:layout_width="388dp"
-        android:layout_height="172dp"
-        android:layout_below="@+id/classified"
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/classified"
+            android:text="Classification"
+            android:textSize="16sp"
+            android:textColor="#142747"
+            android:layout_marginBottom="8dp" />
 
-        android:layout_marginTop="18dp"
-        android:text=""
-        android:textColor="#C30000"
-        android:textSize="20sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/result"
+            android:text=""
+            android:textSize="16sp"
+            android:textColor="#142747"
+            android:layout_marginBottom="8dp" />
 
-</RelativeLayout>
+        <com.google.android.material.button.MaterialButton
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/button3"
+            android:text="Take a photo"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:minHeight="56dp"
+            android:layout_marginTop="4dp"
+            android:backgroundTint="#244F8B"
+            android:textColor="#FFFFFF" />
+
+        <com.google.android.material.button.MaterialButton
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/button2"
+            android:text="Choose a photo"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:minHeight="56dp"
+            android:layout_marginTop="4dp"
+            android:backgroundTint="#DBE8FA"
+            android:textColor="#173965" />
+    </LinearLayout>
+</ScrollView>
