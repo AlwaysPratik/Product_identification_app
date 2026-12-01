@@ -10,4 +10,7 @@
     <string name="browser_unavailable">Open the LabelLens project on GitHub to contact the developer.</string>
     <string name="share_project">Share LabelLens</string>
     <string name="share_project_message">LabelLens on GitHub: %1$s</string>
+    <string name="sample_qr_title">Sample QR code</string>
+    <string name="sample_qr_guide">Scan this sample with LabelLens on another device to practice. It opens a demo result.</string>
+    <string name="sample_qr_scanned">Demo scan complete. This is a sample label and cannot place an order.</string>
 </resources>

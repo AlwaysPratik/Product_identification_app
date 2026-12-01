@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F0F5FC"
@@ -47,30 +47,72 @@
                 android:textSize="16sp" />
         </com.example.product_identification_app.ScanBackgroundLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:stateListAnimator="@animator/action_press"
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:id="@+id/btnscan"
-            android:text="Scan a QR code"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            android:minHeight="56dp"
-            android:layout_marginTop="4dp"
-            android:backgroundTint="#244F8B"
-            android:textColor="#FFFFFF" />
+            android:layout_marginBottom="22dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnscan"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#244F8B"
+                android:gravity="center"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:stateListAnimator="@animator/action_press"
+                android:text="Scan a QR code"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                app:cornerRadius="20dp"
+                app:layout_constraintDimensionRatio="H,1:1"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btndetetcion"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btndetetcion"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginStart="6dp"
+                android:backgroundTint="#DBE8FA"
+                android:gravity="center"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:stateListAnimator="@animator/action_press"
+                android:text="Classify a photo"
+                android:textAllCaps="false"
+                android:textColor="#173965"
+                android:textSize="16sp"
+                app:cornerRadius="20dp"
+                app:layout_constraintDimensionRatio="H,1:1"
+                app:layout_constraintStart_toEndOf="@id/btnscan"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <com.google.android.material.button.MaterialButton
-            android:stateListAnimator="@animator/action_press"
+            android:id="@+id/dashboard_demo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:id="@+id/btndetetcion"
-            android:text="Classify a photo"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            android:minHeight="56dp"
-            android:layout_marginTop="4dp"
+            android:minHeight="52dp"
             android:backgroundTint="#DBE8FA"
+            android:stateListAnimator="@animator/action_press"
+            android:text="@string/sample_qr_title"
+            android:textAllCaps="false"
+            android:textColor="#173965" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dashboard_help"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="52dp"
+            android:backgroundTint="#DBE8FA"
+            android:stateListAnimator="@animator/action_press"
+            android:text="@string/help_feedback"
+            android:textAllCaps="false"
             android:textColor="#173965" />
     </LinearLayout>
 </ScrollView>

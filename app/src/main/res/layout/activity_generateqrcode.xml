@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -17,6 +17,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:id="@+id/qr_heading"
             android:text="Product QR code"
             android:textSize="34sp"
             android:fontFamily="sans-serif-medium"
@@ -26,6 +27,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:id="@+id/qr_description"
             android:text="Scan this code to view the product details."
             android:textSize="16sp"
             android:fontFamily="sans-serif"

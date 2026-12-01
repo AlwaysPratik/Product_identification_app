@@ -43,7 +43,16 @@ public class scancode extends LabelLensActivity {
 
     // FIX: renamed barLaucher → barLauncher (typo fix for clarity)
     ActivityResultLauncher<ScanOptions> barLauncher = registerForActivityResult(new ScanContract(), result -> {
-        if (result.getContents() != null) {
+        String contents = result.getContents();
+        if (contents != null) {
+            if (contents.startsWith(generateqrcode.DEMO_QR_HEADER + "\n")) {
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.sample_qr_title)
+                        .setMessage(R.string.sample_qr_scanned)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+                return;
+            }
             AlertDialog.Builder builder = new AlertDialog.Builder(scancode.this);
             builder.setTitle("Scanned Product");
             builder.setMessage(result.getContents());

@@ -38,6 +38,12 @@ abstract class LabelLensActivity : AppCompatActivity() {
                 })
                 true
             }
+            findViewById<android.widget.Button>(R.id.dashboard_demo).setOnClickListener {
+                startActivity(generateqrcode.demoIntent(this))
+            }
+            findViewById<android.widget.Button>(R.id.dashboard_help).setOnClickListener {
+                startActivity(Intent(this, HelpActivity::class.java))
+            }
         } else {
             toolbar.setNavigationIcon(R.drawable.ic_navigate_back)
             toolbar.setNavigationContentDescription(R.string.navigate_back)
