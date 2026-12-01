@@ -4,10 +4,9 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.database.FirebaseDatabase
 
-class buyproduct : AppCompatActivity() {
+class buyproduct : LabelLensActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,21 +39,23 @@ class buyproduct : AppCompatActivity() {
                 eduserno.error = "Enter your mobile number"
                 return@setOnClickListener
             }
-            if (userno.length < 10) {
+            if (!userno.matches(Regex("[0-9]{10}"))) {
                 eduserno.error = "Enter a valid 10-digit number"
                 return@setOnClickListener
             }
 
-            // Read company email saved by company_register / generateqrcode
-            val companyMail = getSharedPreferences("MySharedPref", MODE_PRIVATE)
-                .getString("mail", "") ?: ""
-            val cname = getSharedPreferences("My", MODE_PRIVATE)
-                .getString("cname", "") ?: ""
-
-            // FIX: warn if company contact info is missing (SharedPrefs not yet populated)
-            if (companyMail.isEmpty()) {
-                Toast.makeText(this, "Company contact not found. Order saved to database only.", Toast.LENGTH_LONG).show()
+            val companyLine = scannedData.lineSequence().lastOrNull()?.trim().orEmpty()
+            val cname = companyLine.substringAfter(':', "").trim()
+            val label = companyLine.substringBefore(':').trim()
+            if (!(label.equals("Company", ignoreCase = true) ||
+                    label.equals("Comapny", ignoreCase = true)) || cname.isBlank()) {
+                Toast.makeText(this, "Scan a product QR code with a company name.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
             }
+
+            val companyPrefs = getSharedPreferences("MySharedPref", MODE_PRIVATE)
+            val companyMail = companyPrefs.getString("mail", "").orEmpty()
+                .takeIf { companyPrefs.getString("name", "") == cname }.orEmpty()
 
             // FIX: disable button to prevent duplicate orders
             btn.isEnabled = false

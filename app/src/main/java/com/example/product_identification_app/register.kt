@@ -1,6 +1,5 @@
 package com.example.product_identification_app
 
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.Button
@@ -10,7 +9,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 
-class register : AppCompatActivity() {
+class register : LabelLensActivity() {
 
     private lateinit var auth: FirebaseAuth
     private var databaseReference: DatabaseReference? = null

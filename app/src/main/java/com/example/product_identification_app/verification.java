@@ -1,6 +1,5 @@
 package com.example.product_identification_app;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
@@ -13,7 +12,7 @@ import android.widget.Toast;
 import java.util.HashMap;
 import java.util.Map;
 
-public class verification extends AppCompatActivity {
+public class verification extends LabelLensActivity {
 
     EditText edname, edno;
     Button btn;

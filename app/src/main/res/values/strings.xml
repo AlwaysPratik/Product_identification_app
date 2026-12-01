@@ -1,3 +1,19 @@
 <resources>
-    <string name="app_name">Product_Verification_app</string>
+    <string name="app_name">LabelLens</string>
+    <string name="navigate_back">Go back</string>
+    <string name="sign_out">Sign out</string>
+    <string name="photo_predictions">Possible packaged product: %1$s\nGeneral image category: %2$s\nPhoto predictions cannot verify authenticity.</string>
+    <string name="photo_classification_failed">Could not classify the photo. Try another image.</string>
+    <string name="help_feedback">Help &amp; feedback</string>
+    <string name="help_guide">Scan a QR label to view product details. Choose or take a photo for an offline category prediction. Use a company account to publish products and view orders.</string>
+    <string name="contact_developer">Contact developer on GitHub</string>
+    <string name="browser_unavailable">Open the LabelLens project on GitHub to contact the developer.</string>
+    <string name="share_project">Share LabelLens</string>
+    <string name="share_project_message">LabelLens on GitHub: %1$s</string>
+    <string name="sample_qr_title">Sample QR code</string>
+    <string name="sample_qr_guide">Scan this sample with LabelLens on another device to practice. It opens a demo result.</string>
+    <string name="sample_qr_scanned">Demo scan complete. This is a sample label and cannot place an order.</string>
+    <string name="select_account_type">Select user type</string>
+    <string name="account_user">User</string>
+    <string name="account_company">Company</string>
 </resources>

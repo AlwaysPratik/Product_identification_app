@@ -1,0 +1,4 @@
+﻿MobileNet V1 1.0, 224 x 224, quantized, and its ImageNet labels
+Source: https://github.com/google-coral/test_data/tree/104342d2d3480b3e66203073dac24f4e2dbb4c41
+Model SHA-256: 2d0ebfa2e75ae93c709e9ecc27570c9c0e49b7780733a840f82589fc1272fc3d
+See LICENSE for the upstream repository license.

@@ -2,7 +2,6 @@ package com.example.product_identification_app;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
@@ -14,7 +13,7 @@ import android.widget.Toast;
 import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanOptions;
 
-public class scancode extends AppCompatActivity {
+public class scancode extends LabelLensActivity {
 
     Button btnscan;
 
@@ -44,7 +43,16 @@ public class scancode extends AppCompatActivity {
 
     // FIX: renamed barLaucher → barLauncher (typo fix for clarity)
     ActivityResultLauncher<ScanOptions> barLauncher = registerForActivityResult(new ScanContract(), result -> {
-        if (result.getContents() != null) {
+        String contents = result.getContents();
+        if (contents != null) {
+            if (contents.startsWith(generateqrcode.DEMO_QR_HEADER + "\n")) {
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.sample_qr_title)
+                        .setMessage(R.string.sample_qr_scanned)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+                return;
+            }
             AlertDialog.Builder builder = new AlertDialog.Builder(scancode.this);
             builder.setTitle("Scanned Product");
             builder.setMessage(result.getContents());

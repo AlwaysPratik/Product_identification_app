@@ -1,16 +1,26 @@
 package com.example.product_identification_app
 
+import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.Toast
 import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
 import com.google.zxing.WriterException
 import com.google.zxing.qrcode.QRCodeWriter
 
-class generateqrcode : AppCompatActivity() {
+class generateqrcode : LabelLensActivity() {
+
+    companion object {
+        private const val EXTRA_DEMO = "show_sample_qr"
+        const val DEMO_QR_HEADER = "LabelLens sample QR"
+
+        fun demoIntent(context: Context) = Intent(context, generateqrcode::class.java)
+            .putExtra(EXTRA_DEMO, true)
+    }
 
     private lateinit var imageview: ImageView
 
@@ -19,6 +29,12 @@ class generateqrcode : AppCompatActivity() {
         setContentView(R.layout.activity_generateqrcode)
 
         imageview = findViewById(R.id.imageView2)
+        if (intent.getBooleanExtra(EXTRA_DEMO, false)) {
+            findViewById<android.widget.TextView>(R.id.qr_heading).setText(R.string.sample_qr_title)
+            findViewById<android.widget.TextView>(R.id.qr_description).setText(R.string.sample_qr_guide)
+            generateQRBitmap("$DEMO_QR_HEADER\nName: Demo Tea\nSize: 100 g\nCompany: Example Tea Co.")
+            return
+        }
 
         // FIX: use safe defaults so QR is still generated even if an extra is missing
         val name        = intent.getStringExtra("name")        ?: "N/A"
@@ -52,7 +68,8 @@ class generateqrcode : AppCompatActivity() {
         }
 
         try {
-            val bitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 512, 512)
+            val bitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 512, 512,
+                mapOf(EncodeHintType.CHARACTER_SET to "UTF-8"))
             val width  = bitMatrix.width
             val height = bitMatrix.height
             val bmp    = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)

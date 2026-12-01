@@ -6,7 +6,8 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.media.ThumbnailUtils;
 import android.net.Uri;
-import android.os.Build;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.view.View;
@@ -17,7 +18,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -30,12 +30,13 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-public class detection extends AppCompatActivity {
+public class detection extends LabelLensActivity {
 
     Button camera, gallery;
     ImageView imageView;
     TextView result;
-    int imageSize = 32;
+    private static final int PRODUCT_IMAGE_SIZE = 32;
+    private final ExecutorService classification = Executors.newSingleThreadExecutor();
 
     private static final int CAMERA_PERMISSION_CODE = 100;
     private static final int CAMERA_REQUEST_CODE    = 3;
@@ -111,7 +112,7 @@ public class detection extends AppCompatActivity {
         if (requestCode == CAMERA_REQUEST_CODE) {
             // FIX: data.getExtras().get("data") could be null if camera app returned
             // no thumbnail; added null check
-            Bitmap image = (Bitmap) data.getExtras().get("data");
+            Bitmap image = data.getParcelableExtra("data");
             if (image == null) {
                 Toast.makeText(this, "Failed to capture image", Toast.LENGTH_SHORT).show();
                 return;
@@ -119,7 +120,7 @@ public class detection extends AppCompatActivity {
             int dimension = Math.min(image.getWidth(), image.getHeight());
             image = ThumbnailUtils.extractThumbnail(image, dimension, dimension);
             imageView.setImageBitmap(image);
-            image = Bitmap.createScaledBitmap(image, imageSize, imageSize, false);
+
             classifyImage(image);
 
         } else if (requestCode == GALLERY_REQUEST_CODE) {
@@ -140,78 +141,76 @@ public class detection extends AppCompatActivity {
                 return;
             }
             imageView.setImageBitmap(image);
-            image = Bitmap.createScaledBitmap(image, imageSize, imageSize, false);
+
             classifyImage(image);
         }
     }
 
     private void classifyImage(Bitmap image) {
-        // FIX: catch block was silently empty — now shows the user an error
-        try {
-            Product model = Product.newInstance(getApplicationContext());
-
-            TensorBuffer inputFeature0 = TensorBuffer.createFixedSize(
-                    new int[]{1, 32, 32, 3}, DataType.FLOAT32);
-
-            ByteBuffer byteBuffer = ByteBuffer.allocateDirect(4 * imageSize * imageSize * 3);
-            byteBuffer.order(ByteOrder.nativeOrder());
-
-            int[] intValues = new int[imageSize * imageSize];
-            image.getPixels(intValues, 0, image.getWidth(), 0, 0, image.getWidth(), image.getHeight());
-
-            int pixel = 0;
-            for (int i = 0; i < imageSize; i++) {
-                for (int j = 0; j < imageSize; j++) {
-                    int val = intValues[pixel++];
-                    // FIX: normalise pixel values to [0,1] range expected by most TFLite models
-                    byteBuffer.putFloat(((val >> 16) & 0xFF) / 255.0f);
-                    byteBuffer.putFloat(((val >> 8)  & 0xFF) / 255.0f);
-                    byteBuffer.putFloat(( val        & 0xFF) / 255.0f);
-                }
+        result.setText("Classifying photo...");
+        camera.setEnabled(false);
+        gallery.setEnabled(false);
+        classification.execute(() -> {
+            try {
+                int side = Math.min(image.getWidth(), image.getHeight());
+                Bitmap crop = Bitmap.createBitmap(image, (image.getWidth() - side) / 2,
+                        (image.getHeight() - side) / 2, side, side);
+                String packagedProduct = classifyPackagedProduct(crop);
+                String category = new MobileNetClassifier(getApplicationContext()).classify(crop);
+                showClassification(getString(R.string.photo_predictions, packagedProduct, category));
+            } catch (IOException | RuntimeException error) {
+                android.util.Log.e("LabelLens", "Photo classification failed", error);
+                showClassification(getString(R.string.photo_classification_failed));
             }
-            inputFeature0.loadBuffer(byteBuffer);
+        });
+    }
 
-            Product.Outputs outputs = model.process(inputFeature0);
-            TensorBuffer outputFeature0 = outputs.getOutputFeature0AsTensorBuffer();
-
-            float[] confidences = outputFeature0.getFloatArray();
-
-            // FIX: guard against empty output array
-            if (confidences.length == 0) {
-                result.setText("Unable to classify image");
-                model.close();
-                return;
-            }
-
-            int maxPos = 0;
-            float maxConfidence = 0;
-            for (int i = 0; i < confidences.length; i++) {
-                if (confidences[i] > maxConfidence) {
-                    maxConfidence = confidences[i];
-                    maxPos = i;
-                }
-            }
-
-            String[] classes = {
-                    "Dairy Milk  (5.5% Fake probability)",
-                    "Jam         (0.5% Fake probability)",
-                    "Maggi       (0.2% Fake probability)",
-                    "Milk        (0.2% Fake probability)",
-                    "Tea         (2.7% Fake probability)"
-            };
-
-            // FIX: maxPos could exceed classes.length if model outputs more classes
-            if (maxPos < classes.length) {
-                result.setText(classes[maxPos] + String.format("\nConfidence: %.1f%%", maxConfidence * 100));
-            } else {
-                result.setText("Unknown product");
-            }
-
-            model.close();
-        } catch (IOException e) {
-            // FIX: was completely empty — surface the error
-            Toast.makeText(this, "Model error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            e.printStackTrace();
+    private String classifyPackagedProduct(Bitmap image) throws IOException {
+        Bitmap bitmap = Bitmap.createScaledBitmap(image, PRODUCT_IMAGE_SIZE, PRODUCT_IMAGE_SIZE, true);
+        int[] pixels = new int[PRODUCT_IMAGE_SIZE * PRODUCT_IMAGE_SIZE];
+        bitmap.getPixels(pixels, 0, PRODUCT_IMAGE_SIZE, 0, 0, PRODUCT_IMAGE_SIZE, PRODUCT_IMAGE_SIZE);
+        ByteBuffer input = ByteBuffer.allocateDirect(Float.BYTES * pixels.length * 3)
+                .order(ByteOrder.nativeOrder());
+        for (int pixel : pixels) {
+            input.putFloat(((pixel >> 16) & 255) / 255f);
+            input.putFloat(((pixel >> 8) & 255) / 255f);
+            input.putFloat((pixel & 255) / 255f);
         }
+        input.rewind();
+
+        TensorBuffer tensor = TensorBuffer.createFixedSize(
+                new int[]{1, PRODUCT_IMAGE_SIZE, PRODUCT_IMAGE_SIZE, 3}, DataType.FLOAT32);
+        tensor.loadBuffer(input);
+
+        Product model = Product.newInstance(getApplicationContext());
+        try {
+            float[] scores = model.process(tensor).getOutputFeature0AsTensorBuffer().getFloatArray();
+            String[] products = {"Dairy Milk", "Jam", "Maggi", "Milk", "Tea"};
+            if (scores.length != products.length) return "No prediction";
+
+            int best = 0;
+            for (int i = 1; i < scores.length; i++) {
+                if (scores[i] > scores[best]) best = i;
+            }
+            return products[best];
+        } finally {
+            model.close();
+        }
+    }
+
+    private void showClassification(String message) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            result.setText(message);
+            UiMotion.reveal(result, 6f);
+            camera.setEnabled(true);
+            gallery.setEnabled(true);
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        classification.shutdownNow();
+        super.onDestroy();
     }
 }

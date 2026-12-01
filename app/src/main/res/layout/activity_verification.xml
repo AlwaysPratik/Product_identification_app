@@ -1,66 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bggg"
-    tools:context=".verification">
+    android:background="#F0F5FC"
+    android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/textView"
-        android:layout_width="312dp"
-        android:layout_height="60dp"
-        android:text="Company Verification"
-        android:textSize="30dp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.585"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.105" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="36dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
 
-    <EditText
-        android:id="@+id/edcompanyname"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:ems="10"
-        android:inputType="textPersonName"
-        android:hint="  Company Name"
-        android:background="@drawable/round_border"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.447"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView"
-        app:layout_constraintVertical_bias="0.14" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Company verification"
+            android:textSize="34sp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="#142747"
+            android:layout_marginBottom="10dp" />
 
-    <EditText
-        android:id="@+id/edlicenceno"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:ems="10"
-        android:inputType="textPersonName"
-        android:hint="  Licence No"
-        android:background="@drawable/round_border"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.447"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/edcompanyname"
-        app:layout_constraintVertical_bias="0.124" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enter the company name and license number."
+            android:textSize="16sp"
+            android:fontFamily="sans-serif"
+            android:textColor="#465C79"
+            android:layout_marginBottom="24dp" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/button"
-        android:layout_width="241dp"
-        android:layout_height="64dp"
-        android:text="Verify"
-        android:background="@color/black"
-        android:textColor="@color/white"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/edlicenceno"
-        app:layout_constraintVertical_bias="0.174" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <EditText
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/edcompanyname"
+            android:hint="Company name"
+            android:inputType="textCapWords"
+            android:background="@drawable/product_field"
+            android:textColor="#142747"
+            android:textColorHint="#465C79"
+            android:minHeight="56dp"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp" />
+
+        <EditText
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/edlicenceno"
+            android:hint="License number"
+            android:inputType="textCapWords"
+            android:background="@drawable/product_field"
+            android:textColor="#142747"
+            android:textColorHint="#465C79"
+            android:minHeight="56dp"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:stateListAnimator="@animator/action_press"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/button"
+            android:text="Verify company"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:minHeight="56dp"
+            android:layout_marginTop="4dp"
+            android:backgroundTint="#244F8B"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+</ScrollView>
